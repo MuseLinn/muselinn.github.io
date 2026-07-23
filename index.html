@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MuseLinn</title>
   <meta name="description" content="MuseLinn — open-source tools for AI coding agents: pi-muselinn-harness, MusePi, and more.">
+<script>
+  (function(){var t=null,l=null;try{t=localStorage.getItem("theme");l=localStorage.getItem("lang")}catch(e){}
+  if(!t)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
+  if(!l)l=(navigator.language||"en").toLowerCase().indexOf("zh")===0?"zh":"en";
+  document.documentElement.setAttribute("data-theme",t);document.documentElement.setAttribute("data-lang",l)})();
+</script>
   <style>
     :root, [data-theme="dark"] {
       --bg: #0a0f1c;
@@ -16,6 +22,7 @@
       --text-bright: #eef3fb;
       --accent: #7aa2f7;
       --accent2: #5bc0be;
+      --code-inline:#a5d6ff;
       --dot: #1c2740;
       --nav-bg: rgba(10, 15, 28, 0.92);
     }
@@ -29,6 +36,7 @@
       --text-bright: #17202e;
       --accent: #3b6fd4;
       --accent2: #1f8a87;
+      --code-inline:#1c5cb8;
       --dot: #dde3ec;
       --nav-bg: rgba(247, 248, 250, 0.92);
     }
@@ -87,6 +95,9 @@
     main { max-width: 880px; margin: 0 auto; padding: 3rem 1.4rem 4rem; }
     h1, h2, h3, h4 { color: var(--text-bright); }
     a { color: var(--accent); }
+    blockquote { margin:1rem 0; padding:.4rem 1rem; border-left:3px solid var(--accent2); color:var(--text-dim); }
+    code { background:var(--bg-soft); color:var(--code-inline); font-size:.88em; padding:.1em .35em; border-radius:4px; }
+    pre,code { font-family:var(--mono); }
     .hero { text-align: center; margin-bottom: 2.5rem; }
     .hero h1 {
       font-family: var(--serif);
@@ -159,9 +170,13 @@
       transition: opacity .55s ease, transform .55s ease;
     }
     .reveal.visible { opacity: 1; transform: none; }
-    .card-grid .card:nth-child(2) { transition-delay: .06s; }
-    .card-grid .card:nth-child(3) { transition-delay: .12s; }
-    .card-grid .card:nth-child(4) { transition-delay: .18s; }
+    .card-grid .card:nth-child(2){transition-delay:.06s}
+    .card-grid .card:nth-child(3){transition-delay:.12s}
+    .card-grid .card:nth-child(4){transition-delay:.18s}
+    .card-grid .card:nth-child(5){transition-delay:.06s}
+    .card-grid .card:nth-child(6){transition-delay:.12s}
+    .card-grid .card:nth-child(7){transition-delay:.18s}
+    .card-grid .card:nth-child(8){transition-delay:.24s}
     @media (prefers-reduced-motion: reduce) {
       .reveal { opacity: 1; transform: none; transition: none; }
     }
@@ -196,7 +211,7 @@
       <a href="#projects"><span data-l="en">Projects</span><span data-l="zh">项目</span></a>
       <a href="https://github.com/MuseLinn">GitHub</a>
       <button id="lang-toggle" class="lang-toggle" type="button">中</button>
-      <button id="theme-toggle" class="theme-toggle" type="button">☀</button>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="toggle color theme">☀</button>
     </span>
   </nav>
   <main>
@@ -252,10 +267,25 @@
     <span>deployed via <a href="https://pages.github.com">GitHub Pages</a></span>
   </footer>
   <script>
-    (function(){var t=null,l=null;try{t=localStorage.getItem("theme");l=localStorage.getItem("lang")}catch(e){}if(!t)t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";if(!l)l=(navigator.language||"en").toLowerCase().indexOf("zh")===0?"zh":"en";document.documentElement.setAttribute("data-theme",t);document.documentElement.setAttribute("data-lang",l)})();
-    document.getElementById("theme-toggle").addEventListener("click",function(){var e=document.documentElement.getAttribute("data-theme");e=e==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",e);try{localStorage.setItem("theme",e)}catch(c){}});
-    document.getElementById("lang-toggle").addEventListener("click",function(){var e=document.documentElement.getAttribute("data-lang");e=e==="en"?"zh":"en";document.documentElement.setAttribute("data-lang",e);try{localStorage.setItem("lang",e)}catch(c){}document.getElementById("lang-toggle").textContent=e==="en"?"中":"EN"});
-    var r=new IntersectionObserver(function(e){e.forEach(function(e){if(e.isIntersecting){e.target.classList.add("visible");r.unobserve(e.target)}})},{threshold:.15});document.querySelectorAll(".reveal").forEach(function(e){r.observe(e)});
+  (function(){
+    var root=document.documentElement;
+    function currentTheme(){return root.getAttribute("data-theme")==="light"?"light":"dark";}
+    function applyToggle(btn){btn.textContent=currentTheme()==="light"?"☾":"☀";btn.setAttribute("aria-label","toggle color theme");}
+    document.addEventListener("DOMContentLoaded",function(){
+      var tBtn=document.getElementById("theme-toggle");
+      if(tBtn){
+        applyToggle(tBtn);
+        tBtn.addEventListener("click",function(){var n=currentTheme()==="light"?"dark":"light";root.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}applyToggle(tBtn)});
+      }
+      var lBtn=document.getElementById("lang-toggle");
+      if(lBtn)lBtn.addEventListener("click",function(){var l=root.getAttribute("data-lang");l=l==="en"?"zh":"en";root.setAttribute("data-lang",l);try{localStorage.setItem("lang",l)}catch(e){}lBtn.textContent=l==="en"?"中":"EN"});
+      var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var els=document.querySelectorAll(".reveal");
+      if(reduce||!("IntersectionObserver"in window)){els.forEach(function(el){el.classList.add("visible")});return;}
+      var io=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add("visible");io.unobserve(entry.target)}})},{threshold:.12,rootMargin:"0px 0px -24px 0px"});
+      els.forEach(function(el){io.observe(el)});
+    });
+  })();
   </script>
 </body>
 </html>
